@@ -1,0 +1,28 @@
+# Render Blueprint — the Swarnika API (free plan).
+# Render dashboard → New → Blueprint → pick this repo. You'll be asked for DATABASE_URL.
+services:
+  - type: web
+    name: swarnika-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    # --include=dev: NODE_ENV=production would otherwise skip TypeScript/Prisma needed to build
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build && npx prisma migrate deploy
+    # Seeds demo data only when the database is empty, then starts the API
+    startCommand: node dist/prisma/seed/index.js --if-empty && node dist/src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false # paste your Neon *direct* connection string in the dashboard — never commit it
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY_HOPS
+        value: "2" # Netlify proxy + Render load balancer
+      - key: DEMO_ORDER_PROGRESSION_MINUTES
+        value: "2"

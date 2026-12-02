@@ -1,0 +1,51 @@
+# Swarnika demo store: PostgreSQL + API + web.
+#   cp .env.example .env    (then set JWT_SECRET)
+#   docker compose up -d --build
+#   open http://localhost:8080
+name: swarnika
+
+services:
+  db:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: swarnika
+      POSTGRES_USER: swarnika
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-swarnika_dev}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U swarnika -d swarnika"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://swarnika:${POSTGRES_PASSWORD:-swarnika_dev}@db:5432/swarnika?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 characters)}
+      JWT_EXPIRES_IN_DAYS: ${JWT_EXPIRES_IN_DAYS:-7}
+      NODE_ENV: production
+      PORT: 4000
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      DEMO_ORDER_PROGRESSION_MINUTES: ${DEMO_ORDER_PROGRESSION_MINUTES:-2}
+      SEED_ON_START: ${SEED_ON_START:-true}
+    expose:
+      - "4000"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  db-data:

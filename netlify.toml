@@ -1,0 +1,29 @@
+# Netlify — the Swarnika website.
+# The API runs on Render; Netlify proxies /api and /media to it so the browser sees one origin
+# (required for the httpOnly login cookie). If your Render URL differs, change it below.
+
+[build]
+  base = "frontend"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://swarnika-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/media/*"
+  to = "https://swarnika-api.onrender.com/media/:splat"
+  status = 200
+  force = true
+
+# Single-page app: every other path serves index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
