@@ -23,6 +23,6 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: TRUST_PROXY_HOPS
-        value: "2" # Netlify proxy + Render load balancer
+        value: "2" # website proxy (Vercel or Netlify) + Render load balancer
       - key: DEMO_ORDER_PROGRESSION_MINUTES
         value: "2"
