@@ -5,7 +5,6 @@ services:
     name: swarnika-api
     runtime: node
     plan: free
-    rootDir: backend
     # --include=dev: NODE_ENV=production would otherwise skip TypeScript/Prisma needed to build
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build && npx prisma migrate deploy
     # Seeds demo data only when the database is empty, then starts the API
