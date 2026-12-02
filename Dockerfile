@@ -25,5 +25,5 @@ RUN chmod +x docker-entrypoint.sh && chown -R node:node /app
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:4000/api/health || exit 1
+  CMD wget -qO- "http://127.0.0.1:${PORT:-4000}/api/health" || exit 1
 ENTRYPOINT ["/sbin/tini", "--", "./docker-entrypoint.sh"]
